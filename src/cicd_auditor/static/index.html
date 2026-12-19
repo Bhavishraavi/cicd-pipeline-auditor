@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CI/CD Pipeline Auditor — GitHub Actions &amp; Secret Scanner</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f1626;
+      --surface-2: #162139;
+      --border: #253452;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --red: #f43f5e;
+      --amber: #f59e0b;
+      --green: #10b981;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 20% 0%, #101f3a 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+    }
+    .container { max-width: 1460px; margin: 0 auto; padding: 22px 26px 48px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 22px; margin-bottom: 18px;
+    }
+    .topbar h1 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+    .topbar p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    select, button { border-radius: 8px; padding: 8px 13px; font-size: 13px; }
+    select { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    button { background: var(--accent); color: #051320; border: none; font-weight: 600; cursor: pointer; }
+    button:hover { filter: brightness(1.08); }
+    button.success { background: var(--green); color: #041d14; }
+    button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .pill { padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 12.5px; }
+    .pill-pass { background: rgba(16,185,129,0.16); color: var(--green); border: 1px solid rgba(16,185,129,0.45); }
+    .pill-fail { background: rgba(244,63,94,0.16); color: var(--red); border: 1px solid rgba(244,63,94,0.45); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .kpi .label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi .value { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .kpi .sub { font-size: 12px; color: var(--muted); }
+
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 18px; }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .panel-header h2 { margin: 0; font-size: 16px; font-weight: 600; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 1080px) { .split { grid-template-columns: 1fr; } }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; }
+    th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .sev-CRITICAL { background: rgba(244,63,94,0.16); color: var(--red); }
+    .sev-HIGH { background: rgba(245,158,11,0.16); color: var(--amber); }
+    .sev-MEDIUM { background: rgba(56,189,248,0.16); color: var(--accent); }
+    .mono { font-family: var(--mono); font-size: 12px; }
+    textarea {
+      width: 100%; min-height: 240px; background: var(--bg); color: #e2e8f0;
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: var(--mono); font-size: 12px;
+    }
+    pre {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+      font-family: var(--mono); font-size: 11.5px; max-height: 250px; overflow: auto; white-space: pre-wrap; margin: 6px 0 0;
+    }
+    .verify-banner {
+      background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.45);
+      border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1>CI/CD Pipeline Auditor — GitHub Actions &amp; Secret Scanner</h1>
+        <p>GHA Expression Injection &amp; PR-Target RCE · SHA Action Pinning · Shannon-Entropy Secret Filter · Live Auto-Patcher &amp; SARIF</p>
+      </div>
+      <div class="controls">
+        <select id="targetSelect"></select>
+        <button id="scanBtn">Scan Repository</button>
+        <button id="fixBtn" class="success">Auto-Fix &amp; Re-Scan</button>
+        <button id="sarifBtn" class="secondary">Export SARIF</button>
+        <span id="ciBadge" class="pill pill-fail">LOADING...</span>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>GitHub Actions Workflow Findings</h2>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Rule</th><th>Severity</th><th>File : Line</th><th>Finding</th><th>Evidence</th></tr></thead>
+          <tbody id="wfBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Leaked Secret Findings &amp; Entropy Filter</h2>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Rule</th><th>Severity</th><th>File : Line</th><th>Secret Type</th><th>Entropy</th><th>Redacted Preview</th></tr></thead>
+          <tbody id="secBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" id="patchPanel" style="display:none;">
+      <div class="panel-header">
+        <h2>Automated Workflow Hardening Diff &amp; Post-Fix Proof</h2>
+      </div>
+      <div id="patchBanner"></div>
+      <div id="patchDiffs"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Live Workflow YAML Sandbox</h2>
+        <button id="sandboxBtn">Audit &amp; Auto-Patch YAML</button>
+      </div>
+      <div class="split">
+        <div>
+          <textarea id="sandboxYaml"></textarea>
+        </div>
+        <div id="sandboxOutput" style="font-size:13px;color:var(--muted);">
+          Paste any <code>.github/workflows/*.yml</code> file to run live GHA checks and generate a SHA-pinned, least-privilege patch.
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="sarifPanel" style="display:none;">
+      <div class="panel-header">
+        <h2>SARIF v2.1.0 Output</h2>
+      </div>
+      <pre id="sarifOut"></pre>
+    </div>
+  </div>
+
+  <script>
+    let currentReport = null;
+    const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    async function init() {
+      const targets = await (await fetch("/api/targets")).json();
+      const sel = document.getElementById("targetSelect");
+      sel.innerHTML = targets.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+      if (targets.includes("vulnerable_repo")) sel.value = "vulnerable_repo";
+      await runScan();
+    }
+
+    async function runScan() {
+      const t = document.getElementById("targetSelect").value;
+      document.getElementById("patchPanel").style.display = "none";
+      currentReport = await (await fetch(`/api/scan?target=${encodeURIComponent(t)}`)).json();
+
+      const badge = document.getElementById("ciBadge");
+      badge.textContent = currentReport.ci_passed ? "CI GATE: PASS" : "CI GATE: FAIL";
+      badge.className = "pill " + (currentReport.ci_passed ? "pill-pass" : "pill-fail");
+
+      const cards = [
+        { label: "Workflows Scanned", value: currentReport.workflows_scanned, sub: `${currentReport.files_scanned} source files walked` },
+        { label: "Workflow Findings", value: currentReport.workflow_findings_count, sub: `CRIT ${currentReport.severity_counts.CRITICAL || 0} · HIGH ${currentReport.severity_counts.HIGH || 0}` },
+        { label: "Leaked Secrets", value: currentReport.secret_findings_count, sub: "Redacted in UI & SARIF" },
+        { label: "Suppressed FPs", value: currentReport.suppressed_secret_candidates, sub: "UUIDs / SHA256 / Placeholders" },
+        { label: "Auto-Fixes Ready", value: currentReport.patches.length, sub: "SHA pinning & env indirection" },
+      ];
+      document.getElementById("kpiGrid").innerHTML = cards.map(c => `
+        <div class="kpi">
+          <div class="label">${esc(c.label)}</div>
+          <div class="value">${esc(c.value)}</div>
+          <div class="sub">${esc(c.sub)}</div>
+        </div>
+      `).join("");
+
+      const wfBody = document.getElementById("wfBody");
+      wfBody.innerHTML = currentReport.workflow_findings.map(f => `
+        <tr>
+          <td class="mono">${esc(f.rule_id)}</td>
+          <td><span class="badge sev-${esc(f.severity)}">${esc(f.severity)}</span></td>
+          <td class="mono">${esc(f.file_path)}:${f.line_number}</td>
+          <td><strong>${esc(f.title)}</strong><br><small style="color:var(--muted);">${esc(f.remediation)}</small></td>
+          <td class="mono" style="color:var(--muted);">${esc(f.evidence)}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" style="color:var(--green);font-weight:600;">Zero workflow security findings.</td></tr>`;
+
+      const secBody = document.getElementById("secBody");
+      secBody.innerHTML = currentReport.secret_findings.map(s => `
+        <tr>
+          <td class="mono">${esc(s.rule_id)}</td>
+          <td><span class="badge sev-${esc(s.severity)}">${esc(s.severity)}</span></td>
+          <td class="mono">${esc(s.file_path)}:${s.line_number}</td>
+          <td>${esc(s.secret_type)}</td>
+          <td>${s.entropy} bits</td>
+          <td class="mono">${esc(s.redacted_preview)}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" style="color:var(--green);font-weight:600;">Zero leaked secrets detected.</td></tr>`;
+
+      if (!document.getElementById("sandboxYaml").value && currentReport.patches.length > 0) {
+        document.getElementById("sandboxYaml").value = currentReport.patches[0].before_yaml;
+      }
+    }
+
+    async function runAutoFix() {
+      const t = document.getElementById("targetSelect").value;
+      const ver = await (await fetch(`/api/fix/verify?target=${encodeURIComponent(t)}`, { method: "POST" })).json();
+      document.getElementById("patchPanel").style.display = "block";
+      document.getElementById("patchBanner").innerHTML = `
+        <div class="verify-banner">
+          <strong>Live Post-Patch Re-Scan Verified:</strong>
+          Critical/High findings reduced from <strong>${ver.before_critical_high}</strong> → <strong>${ver.after_critical_high}</strong>
+          &nbsp;|&nbsp; Total workflow findings: <strong>${ver.before_workflow_findings}</strong> → <strong>${ver.after_workflow_findings}</strong>
+        </div>
+      `;
+      document.getElementById("patchDiffs").innerHTML = ver.patches.map(p => `
+        <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px;">
+          <strong>${esc(p.file_path)}</strong> — ${esc(p.summary_changes.join(" · "))}
+          <div class="split" style="margin-top:8px;">
+            <div><strong style="font-size:11.5px;color:var(--red);">Before</strong><pre>${esc(p.before_yaml)}</pre></div>
+            <div><strong style="font-size:11.5px;color:var(--green);">Hardened YAML</strong><pre>${esc(p.after_yaml)}</pre></div>
+          </div>
+        </div>
+      `).join("");
+      document.getElementById("patchPanel").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function runSandbox() {
+      const yamlContent = document.getElementById("sandboxYaml").value;
+      const data = await (await fetch("/api/sandbox/audit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ yaml_content: yamlContent }),
+      })).json();
+      document.getElementById("sandboxOutput").innerHTML = `
+        <div><strong>Before:</strong> ${data.before_findings.length} finding(s) → <strong>After Auto-Patch:</strong> ${data.after_findings.length} finding(s)</div>
+        ${data.patch ? `<pre>${esc(data.patch.after_yaml)}</pre>` : `<p style="color:var(--green);">Already hardened (0 findings).</p>`}
+      `;
+    }
+
+    document.getElementById("scanBtn").addEventListener("click", runScan);
+    document.getElementById("fixBtn").addEventListener("click", runAutoFix);
+    document.getElementById("sandboxBtn").addEventListener("click", runSandbox);
+    document.getElementById("sarifBtn").addEventListener("click", async () => {
+      const t = document.getElementById("targetSelect").value;
+      const sarif = await (await fetch(`/api/sarif?target=${encodeURIComponent(t)}`)).json();
+      document.getElementById("sarifPanel").style.display = "block";
+      document.getElementById("sarifOut").textContent = JSON.stringify(sarif, null, 2);
+      document.getElementById("sarifPanel").scrollIntoView({ behavior: "smooth" });
+    });
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+name: PR Triage RCE Demo
+
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+
+permissions: write-all
+
+jobs:
+  triage:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout untrusted PR head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Echo untrusted PR title directly in shell
+        run: |
+          echo "Triaging PR: ${{ github.event.pull_request.title }}"
+
+      - name: Write untrusted PR metadata to GITHUB_ENV
+        run: |
+          echo "PR_BRANCH=${{ github.event.pull_request.head.ref }}" >> $GITHUB_ENV

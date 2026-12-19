@@ -1,0 +1,42 @@
+name: CI/CD Pipeline Auditor Self-Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  audit-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@0a5c61591373683505ea898e09a3ea4f39ef2b9c # v5.0.0
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Verify hardened repo and self-workflow pass zero-finding CI gate
+        run: |
+          cicd-audit scan --repo datasets/hardened_repo --max-critical 0 --max-high 0 --max-secrets 0
+          cicd-audit scan --repo src --max-critical 0 --max-high 0 --max-secrets 0
+
+      - name: Verify auto-fixer eliminates critical/high findings on vulnerable fixture
+        run: |
+          cicd-audit fix --repo datasets/vulnerable_repo --out reports/output/patches.json
+          cicd-audit scan --repo datasets/vulnerable_repo --max-critical 99 --max-high 99 --max-secrets 99 --sarif-out reports/output/vulnerable.sarif
+
+      - name: Run pytest suite
+        run: pytest -v

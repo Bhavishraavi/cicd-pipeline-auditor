@@ -1,0 +1,32 @@
+name: Release OIDC & Artifact Pipeline
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download build artifact from PR run
+        uses: actions/download-artifact@v4
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::111122223333:role/DeployRole
+          aws-region: us-east-1
+
+      - name: Execute downloaded artifact script
+        run: bash ./dist/deploy.sh
+
+      - name: Install external scanner without checksum
+        run: curl -sSL https://downloads.example.invalid/tool.sh | bash
+
+      - name: Login to registry with inline secret flag
+        run: docker login -u ci_bot -p ${{ secrets.REGISTRY_PASSWORD }} ghcr.io
