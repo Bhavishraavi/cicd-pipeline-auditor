@@ -1,97 +1,156 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="710" viewBox="0 0 1200 710" role="img" aria-label="CI/CD Pipeline Auditor Architecture">
-  <rect x="0" y="0" width="1200" height="710" rx="16" fill="#070b14"/>
-  <rect x="16" y="16" width="1168" height="678" rx="14" fill="#0b1222" stroke="#1e293b" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="900" viewBox="0 0 1360 900" role="img" aria-label="CI/CD Pipeline Auditor Detailed System Architecture">
+  <rect x="0" y="0" width="1360" height="900" rx="18" fill="#070b14"/>
+  <rect x="18" y="18" width="1324" height="864" rx="14" fill="#0b1222" stroke="#1e293b" stroke-width="2"/>
 
   <!-- Header -->
-  <text x="44" y="58" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700">CI/CD Pipeline Auditor — Architecture</text>
-  <text x="44" y="84" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="14">GitHub Actions RCE &amp; Supply-Chain Rules · Shannon-Entropy Secret Scanner · Live YAML Auto-Patcher · SARIF v2.1.0</text>
+  <text x="46" y="60" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="27" font-weight="700">CI/CD Pipeline Auditor — Architecture &amp; Security Pipeline</text>
+  <text x="46" y="86" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="14">Line-Aware GitHub Actions Static Analyzer · Shannon-Entropy Secret Scanner · In-Memory Auto-Patch Verifier · SARIF v2.1.0 CI Gate</text>
 
-  <rect x="920" y="36" width="236" height="42" rx="21" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
-  <text x="1038" y="62" fill="#34d399" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle">AUTO-PATCH: 13 -&gt; 0</text>
+  <rect x="850" y="36" width="225" height="40" rx="20" fill="#0f2942" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="962" y="61" fill="#7dd3fc" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" text-anchor="middle">10 GHA RULES · 6 SECRET RULES</text>
 
-  <line x1="44" y1="104" x2="1156" y2="104" stroke="#1e293b" stroke-width="1.5"/>
+  <rect x="1090" y="36" width="225" height="40" rx="20" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+  <text x="1202" y="61" fill="#34d399" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" text-anchor="middle">VERIFIED FIX: 13 -&gt; 0 (8/8 TESTS)</text>
 
-  <!-- Layer 1 -->
-  <text x="44" y="128" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1">LAYER 1 · REPOSITORY &amp; WORKFLOW INPUTS</text>
+  <line x1="46" y1="104" x2="1314" y2="104" stroke="#1e293b" stroke-width="1.5"/>
 
-  <rect x="44" y="140" width="540" height="106" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
-  <text x="64" y="166" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">GitHub Actions Workflows (.github/workflows/)</text>
-  <text x="64" y="188" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12">Triggers · Permissions · Runners · Steps · OIDC</text>
-  <text x="64" y="209" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">• Parses YAML line-by-line (handles PyYAML unquoted `on:` -&gt; True)</text>
-  <text x="64" y="229" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">• Evaluates vulnerable_repo (3 workflows) vs hardened_repo baseline</text>
+  <!-- Stage 1: Ingestion & Normalization -->
+  <text x="46" y="130" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">STAGE 1 · REPOSITORY WALKING &amp; LINE-AWARE PARSING</text>
 
-  <rect x="616" y="140" width="540" height="106" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
-  <text x="636" y="166" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">Source &amp; Config Files (Secret Corpus)</text>
-  <text x="636" y="188" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12">Prefix Signatures + Shannon Entropy + FP Filters</text>
-  <text x="636" y="209" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">• Scans source, YAML, TOML, JSON, TF &amp; shell files for secrets</text>
-  <text x="636" y="229" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">• Separates real high-entropy keys from UUIDs, SHA256s &amp; placeholders</text>
+  <rect x="46" y="144" width="615" height="122" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
+  <text x="66" y="172" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">GitHub Actions YAML Parser (workflow_rules.py)</text>
+  <text x="66" y="195" fill="#7dd3fc" font-family="Consolas, monospace" font-size="12.5">.github/workflows/*.yml | *.yaml  --&gt;  audit_workflow_yaml()</text>
+  <text x="66" y="218" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">• Normalizes PyYAML YAML-1.1 unquoted `on:` boolean `True` key back to trigger set</text>
+  <text x="66" y="239" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">• Extracts triggers, top-level &amp; job `permissions`, `runs-on`, step `uses`/`with`/`run`</text>
+  <text x="66" y="258" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">• Tracks exact 1-based line numbers (`_find_line`) for SARIF Code Scanning annotations</text>
 
-  <!-- Arrows -->
-  <line x1="314" y1="246" x2="217" y2="290" stroke="#38bdf8" stroke-width="2"/>
-  <polygon points="212,296 215,284 225,291" fill="#38bdf8"/>
-  <line x1="600" y1="246" x2="600" y2="290" stroke="#a78bfa" stroke-width="2"/>
-  <polygon points="600,296 594,286 606,286" fill="#a78bfa"/>
-  <line x1="886" y1="246" x2="983" y2="290" stroke="#f59e0b" stroke-width="2"/>
-  <polygon points="987,296 977,292 985,283" fill="#f59e0b"/>
+  <rect x="699" y="144" width="615" height="122" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
+  <text x="719" y="172" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Multi-File Source &amp; Config Walker (secret_scanner.py)</text>
+  <text x="719" y="195" fill="#c4b5fd" font-family="Consolas, monospace" font-size="12.5">.py .ts .js .yml .json .toml .tf .sh .env  --&gt;  scan_repo_secrets()</text>
+  <text x="719" y="218" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">• Walks repository files while skipping `.git`, `.venv`, `node_modules`, binary artifacts</text>
+  <text x="719" y="239" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">• Evaluates line-by-line regex signatures and credential variable assignments</text>
+  <text x="719" y="258" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">• Feeds candidate values into base-2 Shannon entropy + false-positive suppression filter</text>
 
-  <!-- Layer 2 -->
-  <text x="44" y="284" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1">LAYER 2 · STATIC ANALYSIS, ENTROPY SCORING &amp; AUTO-REMEDIATION</text>
+  <!-- Stage 1 -> Stage 2 Arrows -->
+  <line x1="353" y1="266" x2="256" y2="314" stroke="#38bdf8" stroke-width="2"/>
+  <polygon points="251,320 255,308 265,315" fill="#38bdf8"/>
+  <line x1="353" y1="266" x2="1104" y2="314" stroke="#f59e0b" stroke-width="2"/>
+  <polygon points="1110,318 1098,319 1102,308" fill="#f59e0b"/>
+  <line x1="1006" y1="266" x2="680" y2="314" stroke="#a78bfa" stroke-width="2"/>
+  <polygon points="674,318 682,308 686,319" fill="#a78bfa"/>
 
-  <rect x="44" y="298" width="346" height="150" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
-  <text x="64" y="326" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">1. GHA Security Engine</text>
-  <text x="64" y="352" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="13">• GHA-001/002: Script injection &amp; PR RCE</text>
-  <text x="64" y="376" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="13">• GHA-003/004: write-all &amp; unpinned tags</text>
-  <text x="64" y="400" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="13">• GHA-005..010: ENV, runners, OIDC, CLI</text>
-  <text x="64" y="428" fill="#34d399" font-family="Consolas, monospace" font-size="12.5">13 findings detected · 0 FP on hardened</text>
+  <!-- Stage 2: Deep Analysis & Remediation Engines -->
+  <text x="46" y="308" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">STAGE 2 · STATIC RULE ENGINE, ENTROPY FILTERING &amp; LIVE AUTO-PATCHER</text>
 
-  <rect x="427" y="298" width="346" height="150" rx="10" fill="#0f172a" stroke="#a78bfa" stroke-width="2"/>
-  <text x="447" y="326" fill="#a78bfa" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">2. Secret Entropy Scanner</text>
-  <text x="447" y="352" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="13">• AWS, GitHub, Stripe, Slack, PEM rules</text>
-  <text x="447" y="376" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="13">• Base-2 Shannon entropy (&gt;= 3.4 bits)</text>
-  <text x="447" y="400" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="13">• Suppresses UUIDs, SHAs &amp; placeholders</text>
-  <text x="447" y="428" fill="#c4b5fd" font-family="Consolas, monospace" font-size="12.5">2 leaks redacted · 2 FPs suppressed</text>
+  <!-- Column 1: GHA Rules -->
+  <rect x="46" y="322" width="405" height="270" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+  <text x="66" y="352" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700">1. GHA Security Checks (10 Rules)</text>
+  <line x1="66" y1="364" x2="431" y2="364" stroke="#1e293b" stroke-width="1"/>
 
-  <rect x="810" y="298" width="346" height="150" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
-  <text x="830" y="326" fill="#fbbf24" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">3. Auto-Patcher &amp; Verifier</text>
-  <text x="830" y="352" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="13">• Pins mutable @v tags to 40-char SHAs</text>
-  <text x="830" y="376" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="13">• Moves expressions/secrets to step env</text>
-  <text x="830" y="400" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="13">• Re-scans patched YAML to verify fix</text>
-  <text x="830" y="428" fill="#fcd34d" font-family="Consolas, monospace" font-size="12.5">Findings drop 13 -&gt; 0 (Crit/High 10-&gt;0)</text>
+  <rect x="66" y="376" width="84" height="20" rx="4" fill="#4c0519" stroke="#f43f5e" stroke-width="1"/>
+  <text x="108" y="390" fill="#fda4af" font-family="Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">CRITICAL</text>
+  <text x="160" y="390" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">GHA-001: Shell expression injection</text>
 
-  <!-- Arrows -->
-  <line x1="217" y1="448" x2="217" y2="492" stroke="#475569" stroke-width="2"/>
-  <polygon points="217,498 211,488 223,488" fill="#475569"/>
-  <line x1="600" y1="448" x2="600" y2="492" stroke="#475569" stroke-width="2"/>
-  <polygon points="600,498 594,488 606,488" fill="#475569"/>
-  <line x1="983" y1="448" x2="983" y2="492" stroke="#475569" stroke-width="2"/>
-  <polygon points="983,498 977,488 989,488" fill="#475569"/>
+  <rect x="66" y="404" width="84" height="20" rx="4" fill="#4c0519" stroke="#f43f5e" stroke-width="1"/>
+  <text x="108" y="418" fill="#fda4af" font-family="Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">CRITICAL</text>
+  <text x="160" y="418" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">GHA-002: pull_request_target PR head</text>
 
-  <!-- Layer 3 -->
-  <text x="44" y="486" fill="#10b981" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1">LAYER 3 · BENCHMARKS &amp; OUTPUTS</text>
+  <rect x="66" y="432" width="84" height="20" rx="4" fill="#4c0519" stroke="#f43f5e" stroke-width="1"/>
+  <text x="108" y="446" fill="#fda4af" font-family="Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">CRITICAL</text>
+  <text x="160" y="446" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">GHA-006: self-hosted runner on PRs</text>
 
-  <rect x="44" y="500" width="263" height="98" rx="10" fill="#111b30" stroke="#10b981" stroke-width="1.5"/>
-  <text x="62" y="528" fill="#34d399" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">13 -&gt; 0 Fixed</text>
-  <text x="62" y="552" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600">Verified Auto-Remediation</text>
-  <text x="62" y="574" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12">10/10 GHA rules covered &amp; patched</text>
+  <rect x="66" y="460" width="84" height="20" rx="4" fill="#451a03" stroke="#f59e0b" stroke-width="1"/>
+  <text x="108" y="474" fill="#fcd34d" font-family="Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">HIGH</text>
+  <text x="160" y="474" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">GHA-003: write-all / missing perms</text>
 
-  <rect x="327" y="500" width="263" height="98" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
-  <text x="345" y="528" fill="#c4b5fd" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">Entropy Filtering</text>
-  <text x="345" y="552" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600">Precision Secret Detection</text>
-  <text x="345" y="574" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12">Redacted output + FP suppression</text>
+  <rect x="66" y="488" width="84" height="20" rx="4" fill="#451a03" stroke="#f59e0b" stroke-width="1"/>
+  <text x="108" y="502" fill="#fcd34d" font-family="Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">HIGH</text>
+  <text x="160" y="502" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">GHA-004: Unpinned @v / @main actions</text>
 
-  <rect x="610" y="500" width="263" height="98" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
-  <text x="628" y="528" fill="#fcd34d" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">SARIF v2.1.0</text>
-  <text x="628" y="552" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600">Exact File &amp; Line Mapping</text>
-  <text x="628" y="574" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12">GitHub Code Scanning + 8/8 pytest</text>
+  <rect x="66" y="516" width="84" height="20" rx="4" fill="#451a03" stroke="#f59e0b" stroke-width="1"/>
+  <text x="108" y="530" fill="#fcd34d" font-family="Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">HIGH</text>
+  <text x="160" y="530" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">GHA-005/007: GITHUB_ENV &amp; artifact RCE</text>
 
-  <rect x="893" y="500" width="263" height="98" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
-  <text x="911" y="528" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">FastAPI Workbench</text>
-  <text x="911" y="552" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600">Live YAML Sandbox &amp; Diffs</text>
-  <text x="911" y="574" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12">Audit, auto-fix &amp; export SARIF</text>
+  <rect x="66" y="544" width="84" height="20" rx="4" fill="#0c2d48" stroke="#38bdf8" stroke-width="1"/>
+  <text x="108" y="558" fill="#7dd3fc" font-family="Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">MEDIUM</text>
+  <text x="160" y="558" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">GHA-008..010: curl|sh, CLI secrets, OIDC</text>
 
-  <!-- Summary Footer -->
-  <rect x="44" y="616" width="1112" height="58" rx="10" fill="#0f1c2e" stroke="#1e3a5f" stroke-width="1.5"/>
-  <text x="64" y="641" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">SYSTEM PIPELINE:</text>
-  <text x="195" y="641" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="13">Detects GitHub Actions RCE, untrusted artifact execution, unpinned actions, and leaked secrets across CI/CD repos,</text>
-  <text x="64" y="661" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">synthesizing SHA-pinned least-privilege YAML patches verified in-memory alongside SARIF v2.1.0 CI gating.</text>
+  <text x="66" y="582" fill="#34d399" font-family="Consolas, monospace" font-size="12">Zero FPs verified on hardened_ci &amp; self-CI</text>
+
+  <!-- Column 2: Secret Entropy Scanner -->
+  <rect x="477" y="322" width="405" height="270" rx="12" fill="#0f172a" stroke="#a78bfa" stroke-width="2"/>
+  <text x="497" y="352" fill="#a78bfa" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700">2. Secret Entropy &amp; FP Engine</text>
+  <line x1="497" y1="364" x2="862" y2="364" stroke="#1e293b" stroke-width="1"/>
+
+  <text x="497" y="388" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Token Prefix Signatures (SEC-001..005)</text>
+  <text x="497" y="408" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12">AWS AKIA/ASIA · GitHub ghp_/github_pat_</text>
+  <text x="497" y="426" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12">Stripe sk_live_ · Slack xox* · PEM Keys</text>
+
+  <text x="497" y="456" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Shannon Entropy Gate (SEC-006)</text>
+  <text x="497" y="476" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">• Scores assigned secrets (`*_API_KEY`, `*_PASSWORD`)</text>
+  <text x="497" y="494" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">• Flags high-entropy leaks (`H(s) &gt;= 3.4` bits/char)</text>
+
+  <text x="497" y="524" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">False-Positive Suppression &amp; Masking</text>
+  <text x="497" y="544" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">• Drops UUIDs, SHA256 hashes, `${{ secrets.* }}`</text>
+  <text x="497" y="562" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">• Suppresses `YOUR_`, `example`, `dummy`, `&lt;...&gt;`</text>
+
+  <text x="497" y="582" fill="#c4b5fd" font-family="Consolas, monospace" font-size="12">Redacts hits: Prod****L8nR · PgAd****T9aW</text>
+
+  <!-- Column 3: Auto-Patcher & Verifier -->
+  <rect x="908" y="322" width="406" height="270" rx="12" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+  <text x="928" y="352" fill="#fbbf24" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700">3. Auto-Patcher &amp; Re-Verifier</text>
+  <line x1="928" y1="364" x2="1294" y2="364" stroke="#1e293b" stroke-width="1"/>
+
+  <text x="928" y="388" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">• `pull_request_target`  --&gt;  `pull_request` + strips PR ref</text>
+  <text x="928" y="412" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">• `write-all`  --&gt;  `permissions: { contents: read }`</text>
+  <text x="928" y="436" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">• Scopes `id-token: write` to OIDC deploy job only</text>
+  <text x="928" y="460" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">• `self-hosted` PR runners  --&gt;  `ubuntu-latest`</text>
+  <text x="928" y="484" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">• `@v4` tags  --&gt;  40-char immutable commit SHAs</text>
+  <text x="928" y="508" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">• Moves `${{ github.event.* }}` &amp; secrets to step `env:`</text>
+  <text x="928" y="532" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">• Removes `workflow_run` artifact exec &amp; `curl | sh`</text>
+
+  <rect x="928" y="546" width="366" height="36" rx="6" fill="#172554" stroke="#38bdf8" stroke-width="1"/>
+  <text x="1111" y="569" fill="#93c5fd" font-family="Consolas, monospace" font-size="12.5" font-weight="700" text-anchor="middle">In-Memory Re-Scan: 13 -&gt; 0 Workflow Findings</text>
+
+  <!-- Stage 2 -> Stage 3 Arrows -->
+  <line x1="248" y1="592" x2="248" y2="634" stroke="#475569" stroke-width="2"/>
+  <polygon points="248,640 242,630 254,630" fill="#475569"/>
+  <line x1="680" y1="592" x2="680" y2="634" stroke="#475569" stroke-width="2"/>
+  <polygon points="680,640 674,630 686,630" fill="#475569"/>
+  <line x1="1111" y1="592" x2="1111" y2="634" stroke="#475569" stroke-width="2"/>
+  <polygon points="1111,640 1105,630 1117,630" fill="#475569"/>
+
+  <!-- Stage 3: Verification Benchmarks & Deliverables -->
+  <text x="46" y="630" fill="#10b981" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">STAGE 3 · VERIFIED BENCHMARKS, SARIF EXPORT &amp; WORKBENCH UI</text>
+
+  <!-- Left benchmark box -->
+  <rect x="46" y="644" width="615" height="156" rx="10" fill="#111b30" stroke="#10b981" stroke-width="1.5"/>
+  <text x="66" y="672" fill="#34d399" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Measured Benchmark Results (datasets/)</text>
+  <line x1="66" y1="684" x2="641" y2="684" stroke="#1e293b" stroke-width="1"/>
+  <text x="66" y="708" fill="#f1f5f9" font-family="Consolas, monospace" font-size="12.5">vulnerable_repo : 13 GHA findings (10 Crit/High) + 2 Secrets + 2 FP Suppressed</text>
+  <text x="66" y="732" fill="#34d399" font-family="Consolas, monospace" font-size="12.5">after_auto_patch: 0 GHA findings (0 Crit/High) across 2 patched workflows</text>
+  <text x="66" y="756" fill="#cbd5e1" font-family="Consolas, monospace" font-size="12.5">hardened_repo   : 0 GHA findings · 0 Secrets · CI Gate PASS</text>
+  <text x="66" y="780" fill="#94a3b8" font-family="Consolas, monospace" font-size="12.5">self-ci-audit   : 0 findings on .github/workflows/auditor-ci.yml · 8/8 pytest</text>
+
+  <!-- Right deliverables grid -->
+  <rect x="699" y="644" width="295" height="72" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
+  <text x="717" y="672" fill="#fcd34d" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700">SARIF v2.1.0 &amp; CLI Gate</text>
+  <text x="717" y="695" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">cicd-audit scan/fix with exact file:line</text>
+
+  <rect x="1019" y="644" width="295" height="72" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
+  <text x="1037" y="672" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700">FastAPI Workbench UI</text>
+  <text x="1037" y="695" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">Live YAML sandbox, entropy &amp; diff viewer</text>
+
+  <rect x="699" y="728" width="295" height="72" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
+  <text x="717" y="756" fill="#c4b5fd" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700">Before/After JSON Diffs</text>
+  <text x="717" y="779" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">Exports reproducible hardened YAML patches</text>
+
+  <rect x="1019" y="728" width="295" height="72" rx="10" fill="#111b30" stroke="#334155" stroke-width="1.5"/>
+  <text x="1037" y="756" fill="#34d399" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700">Self-Auditing GitHub CI</text>
+  <text x="1037" y="779" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">auditor-ci.yml pinned &amp; verified in CI</text>
+
+  <!-- Footer -->
+  <rect x="46" y="816" width="1268" height="48" rx="10" fill="#0f1c2e" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="66" y="845" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">ARCHITECTURE SUMMARY:</text>
+  <text x="242" y="845" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="13">Combines static GitHub Actions exploit analysis, Shannon-entropy secret detection with FP suppression, and automated SHA-pinned YAML remediation verified in-memory.</text>
 </svg>

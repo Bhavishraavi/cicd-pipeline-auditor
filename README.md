@@ -6,6 +6,30 @@ A DevSecOps and software supply-chain security auditor that scans `.github/workf
 
 ![CI/CD Pipeline Auditor Architecture](docs/architecture.svg)
 
+## Security Rule Coverage
+
+### GitHub Actions Workflow Checks (`workflow_rules.py`)
+
+| Rule ID | Severity | CWE | What It Detects | Automated Remediation |
+| --- | --- | --- | --- | --- |
+| `GHA-001` | Critical | `CWE-94` | Untrusted `${{ github.event.* }}` / `github.head_ref` interpolated in `run:` shell commands | Moves untrusted expressions into step `env:` and quotes `"$UNTRUSTED_INPUT_*"` |
+| `GHA-002` | Critical | `CWE-829` | `pull_request_target` paired with PR head checkout (`actions/checkout` `ref`) | Switches trigger to `pull_request` and drops untrusted PR head `ref` |
+| `GHA-003` | High / Medium | `CWE-269` | `permissions: write-all` or missing top-level `permissions` on PR/comment workflows | Sets top-level `permissions: { contents: read }` |
+| `GHA-004` | High | `CWE-1357` | Third-party actions pinned to mutable tags/branches (`@v4`, `@main`) | Pins action `uses:` references to 40-char commit SHAs |
+| `GHA-005` | High | `CWE-427` | Untrusted event data appended directly to `$GITHUB_ENV` or `$GITHUB_PATH` | Strips unsafe `GITHUB_ENV` / `GITHUB_PATH` append statements |
+| `GHA-006` | Critical | `CWE-250` | `runs-on: self-hosted` on `pull_request`, `pull_request_target`, or `issue_comment` | Switches PR/comment jobs to ephemeral `ubuntu-latest` runners |
+| `GHA-007` | High | `CWE-494` | Privileged `workflow_run` executing downloaded untrusted PR artifacts | Removes shell-context untrusted `actions/download-artifact` execution |
+| `GHA-008` | Medium | `CWE-494` | Unverified `curl` / `wget` piped straight into `sh` / `bash` | Stages download to disk with checksum verification guard |
+| `GHA-009` | Medium | `CWE-214` | `${{ secrets.* }}` passed directly in `echo`, `curl`, or `docker login -p` CLI args | Moves inline secret references into step `env:` variables |
+| `GHA-010` | Medium | `CWE-269` | Top-level `id-token: write` exposed across non-deploy jobs | Scopes `id-token: write` down to the AWS OIDC deploy job |
+
+### Secret Scanner & False-Positive Suppression (`secret_scanner.py`)
+
+| Rule ID | Secret Class | Verification &amp; False-Positive Guard |
+| --- | --- | --- |
+| `SEC-001`–`SEC-005` | AWS (`AKIA`/`ASIA`), GitHub (`ghp_`/`github_pat_`), Stripe (`sk_live_`), Slack (`xox*`), PEM Private Keys | High-confidence token prefixes; masks matched values before emitting reports |
+| `SEC-006` | High-Entropy Assigned Credentials (`*_API_KEY`, `*_PASSWORD`, `*_TOKEN`, `*_SECRET`) | Base-2 Shannon entropy `>= 3.4` bits/char; suppresses UUIDs, `>=32`-char hex hashes, `${{ secrets.* }}`, and placeholders |
+
 ## Key Capabilities
 
 - **GitHub Actions Security Rules (`workflow_rules.py`, `GHA-001`–`GHA-010`):** Catches untrusted `${{ github.event.* }}` shell injection, `pull_request_target` PR head checkouts, excessive `permissions`, unpinned action `@v` tags, `GITHUB_ENV`/`GITHUB_PATH` writes, `self-hosted` PR exposure, `workflow_run` artifact execution, pipe-to-shell, CLI secret flags, and top-level `id-token: write`.
